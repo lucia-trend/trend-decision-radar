@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./webfonts.css";
 import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://lucia-trend.github.io/trend-decision-radar/"),

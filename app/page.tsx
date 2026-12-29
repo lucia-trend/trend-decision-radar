@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ReviewLink, useReviewMode, WeeklyReview } from "./WeeklyReview";
 
 type Ticker = {
   tmId: number;
@@ -125,6 +126,7 @@ function buildFramework(watch: Ticker[], rows: Row[]): FrameworkCard[] {
 }
 
 export default function Home() {
+  const reviewMode = useReviewMode();
   const [tab, setTab] = useState("总览");
   const [loading, setLoading] = useState("");
   const [note, setNote] = useState("点击同步，获取最新趋势事实");
@@ -156,12 +158,13 @@ export default function Home() {
     let active = true;
     const restore = async () => {
       let localWatch: Ticker[] = [];
+      let token: string | null = null;
       try {
         const saved = localStorage.getItem(WATCH_KEY);
         if (saved) localWatch = JSON.parse(saved);
+        token = localStorage.getItem(TOKEN_KEY);
       } catch {}
       if (active) setWatch(localWatch);
-      const token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
         if (active) {
           setCloudState("local");
@@ -202,7 +205,12 @@ export default function Home() {
 
   useEffect(() => {
     if (!storageReady) return;
-    localStorage.setItem(WATCH_KEY, JSON.stringify(watch));
+    try {
+      const serialized = JSON.stringify(watch);
+      if ((localStorage.getItem(WATCH_KEY) ?? "[]") !== serialized) localStorage.setItem(WATCH_KEY, serialized);
+    } catch {
+      queueMicrotask(() => setNote("本机存储不可用，请检查浏览器设置"));
+    }
     if (!user || !authToken) return;
     const timer = window.setTimeout(async () => {
       setCloudState("saving");
@@ -356,6 +364,10 @@ export default function Home() {
   const framework = useMemo(() => buildFramework(watch, watchRows), [watch, watchRows]);
   const cloudLabel = cloudState === "saving" ? "云端保存中" : cloudState === "saved" ? "云端已存档" : cloudState === "error" ? "云端保存失败" : cloudState === "loading" ? "正在恢复账号" : "仅保存在本机";
 
+  if (reviewMode) {
+    return <WeeklyReview mode={reviewMode} back={tab} watch={watch} scope={storageReady ? user?.id ?? "local" : ""} />;
+  }
+
   return <main>
     <header className="topbar">
       <div><span className="mark">趋</span><b>趋势决策台</b></div>
@@ -378,6 +390,7 @@ export default function Home() {
     <nav className="tabs">{["总览", "信号", "ETF", "观察池", "拆解"].map((item) => <button className={tab === item ? "active" : ""} onClick={() => setTab(item)} key={item}>{item}</button>)}</nav>
 
     {tab === "总览" && <>
+      <ReviewLink />
       <section className="panel market">
         <div className="section-title"><span>01</span><div><h2>市场整体情况</h2><p>接口事实 · 各资产日期独立匹配</p></div></div>
         <div className="market-grid">
@@ -409,6 +422,7 @@ export default function Home() {
     </section>}
 
     {tab === "观察池" && <>
+      <ReviewLink personal />
       <section className="panel">
         <div className="section-title"><span>01</span><div><h2>固定观察池</h2><p>{user ? `${user.displayName} · ${cloudLabel}` : `${cloudLabel} · 登录可跨设备恢复`} · 最多 20 个</p></div></div>
         <div className="archive-banner"><span className={cloudState}><i/>{cloudLabel}</span>{!user && <button onClick={() => setShowAccount(true)}>登录开启云存档</button>}</div>
@@ -454,7 +468,7 @@ export default function Home() {
           <li><span>01</span><div><b>登录并建立观察池</b><p>不登录也能本机使用；登录后观察池会自动云端存档，并可在其他设备恢复。</p></div></li>
           <li><span>02</span><div><b>先搜索，再添加</b><p>在观察池搜索 AI ETF、科创 AI、创业板 AI、MSTR 等，点击“+”加入，最多 20 个。</p></div></li>
           <li><span>03</span><div><b>同步总览</b><p>点击顶部“同步”，页面会先确认数据状态，再读取市场与观察池截面，生成三条个性化纪律摘要。</p></div></li>
-          <li><span>04</span><div><b>按需调取付费数据</b><p>信号、ETF 排序、巡检和组合拆解仅在点击时调用；全量穿透会先估费并再次确认。</p></div></li>
+          <li><span>04</span><div><b>按需调取付费数据</b><p>搜索、同步、信号、ETF 排序、巡检和拆解可能产生上游数据费。周复盘只用模拟数据或自记数据，可直接免费体验。</p></div></li>
           <li><span>05</span><div><b>区分事实与判断</b><p>温度、强度、右侧和信号是接口事实；恐贪、高开、高走以及纪律摘要是本页面的策略推导。</p></div></li>
         </ol>
         <div className="guide-note"><b>使用边界</b><p>文档未提供的字段或缺失原因不会自行猜测。趋势动物指标和页面推导仅供研究参考，不构成投资建议。</p></div>

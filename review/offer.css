@@ -1,0 +1,16 @@
+.review-offer header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.review-offer strong { color: #c7ff45; font-size: 16px; }
+.review-offer .consent {
+  display: flex;
+  gap: 10px;
+  line-height: 1.65;
+  margin: 12px 0 16px;
+  cursor: pointer;
+}
+.review-offer .consent input { margin: 2px 0; flex: none; width: 18px; height: 18px; accent-color: #c7ff45; }
