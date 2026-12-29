@@ -1,0 +1,106 @@
+.review-link,
+.weekly nav {
+  margin: 12px clamp(12px, 3vw, 20px);
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  border-radius: 16px;
+}
+
+.review-link {
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(110deg, #1c281c, #111912);
+  padding: 15px;
+  border: 1px solid #c7ff453d;
+  text-decoration: none;
+  color: #f4f6f0;
+}
+
+.review-link b { font-size: 16px; }
+.review-link small { display: block; margin-top: 4px; color: #afbbae; }
+.review-link strong { white-space: nowrap; color: #c7ff45; }
+.review-link:hover { border-color: #c7ff45; }
+
+.weekly { font-size: 13px; font-variant-numeric: tabular-nums; }
+.weekly .topbar b { font-size: 16px; }
+.weekly a { text-decoration: none; }
+.weekly .topbar a, .review-text { color: #c7ff45; }
+.weekly nav { background: #161b17; padding: 4px; }
+.weekly nav a { flex: 1; text-align: center; padding: 11px 0; color: #b5beb6; }
+.weekly nav a[aria-current] { background: #c7ff45; color: #101410; border-radius: 12px; font-weight: 700; }
+.weekly h2 { margin: 0; font-size: 20px; }
+.weekly p { font-size: 12px; color: #abb6ac; line-height: 1.7; margin: 12px 0; }
+.weekly p:first-child { margin-top: 0; }
+.weekly [role="status"] { color: #c7ff45; margin-bottom: 0; }
+.weekly [role="alert"] { color: #ff9c92; }
+
+.review-report header, .review-dates { display: flex; align-items: center; gap: 8px; }
+.review-report header { justify-content: space-between; }
+.review-report header span {
+  font-size: 11px;
+  background: #91aaff14;
+  padding: 5px 9px;
+  border-radius: 8px;
+  color: #a7bcff;
+}
+.review-dates { margin-top: 8px; color: #c3cdc4; }
+.review-dates b { margin-left: auto; }
+.review-report dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 8px; }
+.review-report dl div { padding: 12px; border-radius: 12px; background: #0a0d0b; }
+.review-report dt { color: #abb6ac; font-size: 12px; }
+.review-report dd { margin: 5px 0 0; font-size: 26px; font-weight: 700; }
+.review-report dl div:first-child dd, .review-report td[data-change="新增"] { color: #c7ff45; }
+.review-report dl div:nth-child(2) dd, .review-report td[data-change="移出"] { color: #a7bcff; }
+.review-report td[data-change="缺记录"] { color: #f6c453; }
+.review-report table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.review-report th, .review-report td {
+  text-align: right;
+  padding: 12px 0 12px 4px;
+  border-bottom: 1px solid #ffffff14;
+  overflow-wrap: anywhere;
+}
+.review-report thead th { font-size: 11px; font-weight: 500; color: #aab3ab; }
+.review-report th:first-child { text-align: left; width: 33%; padding-left: 0; }
+.review-report th:last-child { width: 26%; }
+.review-report small { display: block; color: #99a49a; font-weight: 400; margin-top: 3px; }
+.review-times { border-top: 1px solid #ffffff14; padding-top: 8px; }
+.review-actions { display: flex; gap: 8px; margin-top: 16px; }
+.review-actions > * { flex: 1; min-width: 0; }
+.weekly .primary { margin: 0; height: 44px; padding: 0 8px; }
+.review-text { padding: 12px 16px 0 0; font-size: 12px; background: transparent; border: none; }
+.review-editor label { display: block; margin-top: 12px; }
+.review-editor summary { cursor: pointer; color: #b8c6b9; }
+.review-editor details p { margin: 3px 0; overflow-wrap: anywhere; }
+.weekly input:not([type="checkbox"]), .weekly textarea, .weekly select {
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+  background: #0a0d0b;
+  color: #f4f6f0;
+  border-radius: 10px;
+  border: 1px solid #ffffff25;
+  padding: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.weekly textarea { line-height: 1.5; resize: vertical; }
+.weekly select { margin-top: 0; font-size: 14px; }
+.weekly :focus-visible, .review-link:focus-visible { outline: 2px solid #c7ff45; outline-offset: 2px; }
+
+@media (max-width: 359px) {
+  .review-link b { font-size: 14px; }
+  .weekly .panel { padding: 16px 12px; }
+  .review-report table, .review-link strong { font-size: 12px; }
+  .review-report dl div { padding: 10px; }
+}
+
+@media print {
+  body:has(.weekly), html:has(.weekly), .weekly * { background: white !important; color: black !important; }
+  .weekly > :not(.review-report), .weekly .review-actions { display: none; }
+  .weekly { max-width: none; min-height: auto; padding: 0; }
+  .weekly .review-report { border: none; margin: 0; padding: 0; }
+  .weekly tr { break-inside: avoid; }
+  .weekly td, .weekly th { border-bottom: 1px solid #ccc; padding-block: 6px; }
+}

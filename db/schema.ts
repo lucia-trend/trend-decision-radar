@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -39,3 +39,13 @@ export const authLimits = sqliteTable("auth_limits", {
   windowStart: integer("window_start").notNull(),
   blockedUntil: integer("blocked_until").notNull().default(0),
 });
+
+export const weeklyInterests = sqliteTable(
+  "weekly_interests",
+  {
+    email: text("email").notNull(),
+    quoteVersion: text("quote_version").notNull(),
+    consentedAt: integer("consented_at").notNull(),
+  },
+  table => [primaryKey({ columns: [table.email, table.quoteVersion] })],
+);
