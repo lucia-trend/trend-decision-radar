@@ -30,14 +30,16 @@ export function ReviewLink({ personal = false }) {
 }
 
 function Report({ current, previous, demo }: { current: Snapshot; previous?: Snapshot; demo: boolean }) {
-  const { rows, added, removed, changed } = compare(current, previous);
+  const { rows, added, removed, retained, changed, listOnly } = compare(current, previous);
   const source = demo ? "模拟数据" : "本机自记";
   const title = "ETF 观察池周报";
   const summary = previous
-    ? [["新增", added], ["移出", removed], ["价格变化", changed]]
+    ? [["新增", added], ["移出", removed], listOnly ? ["两期都有", retained] : ["价格变化", changed]]
     : [];
   const baseline = "这是首期记录。再保存一个日期，就能核对两期变化。";
-  const method = "变化 = 本期收盘价 − 上期收盘价（元，未复权）。仅比较两期都有价格的同一标的，— 表示无记录。";
+  const method = listOnly
+    ? "仅核对名单，标的顺序不影响结果。"
+    : "变化 = 本期收盘价 − 上期收盘价（元，未复权）。仅比较两期都有价格的同一标的，— 表示无记录。";
   const times = [previous, current].filter(item => !!item).map(item =>
     `${item.date} · ${item.entries.length} 只 · 保存于 ${beijingTime(item.savedAt)}`
   );
@@ -49,10 +51,11 @@ function Report({ current, previous, demo }: { current: Snapshot; previous?: Sna
       "保存时间为北京时间",
       previous ? summary.map(pair => pair.join(" ")).join(" · ") : baseline,
       "",
-      "代码\t名称\t上期\t本期\t变化",
-      ...rows.map(({ entry, prior, latest, change }) =>
-        [entry.code, entry.name?.replace(/\s+/g, " ") || "—", amount(prior), amount(latest), change].join("\t")
-      ),
+      listOnly ? "代码\t名称\t名单状态" : "代码\t名称\t上期\t本期\t变化",
+      ...rows.map(({ entry, prior, latest, change }) => {
+        const prices = listOnly ? [] : [amount(prior), amount(latest)];
+        return [entry.code, entry.name?.replace(/\s+/g, " ") || "—", ...prices, change].join("\t");
+      }),
       "", method, "仅供个人复盘，不构成投资建议。",
     ].join("\r\n");
     const link = document.createElement("a");
@@ -72,11 +75,14 @@ function Report({ current, previous, demo }: { current: Snapshot; previous?: Sna
     {previous ? <dl>
       {summary.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
     </dl> : <p>{baseline}</p>}
-    <table aria-label="收盘价比较，单位为元">
-      <thead><tr><th>标的</th><th>上期</th><th>本期</th><th>变化（元）</th></tr></thead>
+    <table aria-label={listOnly ? "观察池名单" : "收盘价比较，单位为元"}>
+      <thead><tr>
+        <th>标的</th>
+        {listOnly ? <th>名单状态</th> : <><th>上期</th><th>本期</th><th>变化（元）</th></>}
+      </tr></thead>
       <tbody>{rows.map(({ entry, prior, latest, change }) => <tr key={entry.tmId ?? entry.code}>
         <th scope="row">{entry.name || entry.code}{entry.name && <small>{entry.code}</small>}</th>
-        <td>{amount(prior)}</td><td>{amount(latest)}</td>
+        {!listOnly && <><td>{amount(prior)}</td><td>{amount(latest)}</td></>}
         <td data-change={change}>{change}</td>
       </tr>)}</tbody>
     </table>

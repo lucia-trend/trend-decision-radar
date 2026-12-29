@@ -10,11 +10,37 @@ const snapshot = (date, input) => ({
 
 test("the sample and a first record distinguish missing quotes from membership changes", () => {
   const report = compare(sample[0], sample[1]);
+  assert.equal(report.listOnly, false);
   assert.deepEqual([report.added, report.removed, report.changed], [1, 1, 2]);
   assert.deepEqual(report.rows.map(row => row.change), ["+0.036", "-0.018", "新增", "缺记录", "移出"]);
   const first = compare(sample[1]);
   assert.equal(first.added, 0);
   assert.ok(first.rows.every(row => row.change === "首期"));
+});
+
+test("code-only archives count retained entries regardless of order and treat the first list as a baseline", () => {
+  const first = snapshot("2026-06-05", "DEMO01\nDEMO02\nDEMO03\nDEMO04\nDEMO05\nDEMO06\nDEMO07\nDEMO08\nDEMO09\nDEMO10");
+  const next = snapshot("2026-06-12", "DEMO01\nDEMO02\nDEMO03\nDEMO04\nDEMO06\nDEMO05\nDEMO07\nDEMO08\nDEMO09\nDEMO11");
+  const [current, previous] = readHistory(JSON.stringify([next, first]));
+  const baseline = compare(previous);
+  assert.equal(baseline.listOnly, true);
+  assert.equal(baseline.retained, 0);
+  assert.ok(baseline.rows.every(row => row.change === "首期"));
+  const report = compare(current, previous);
+  assert.equal(report.listOnly, true);
+  assert.deepEqual([report.added, report.removed, report.retained], [1, 1, 9]);
+  assert.deepEqual(report.rows.map(row => row.change), [...Array(9).fill("留存"), "新增", "移出"]);
+  assert.deepEqual(report.rows.slice(-2).map(row => row.entry.code), ["DEMO11", "DEMO10"]);
+});
+
+test("a price anywhere in either list preserves missing-quote handling for shared codes", () => {
+  const unpriced = snapshot("2026-06-05", "A\nB");
+  const priced = snapshot("2026-06-12", "B\nC 1.3");
+  for (const report of [compare(priced, unpriced), compare(unpriced, priced)]) {
+    assert.equal(report.listOnly, false);
+    assert.equal(report.rows.find(row => row.entry.code === "B").change, "缺记录");
+    assert.deepEqual([report.added, report.removed, report.changed], [1, 1, 0]);
+  }
 });
 
 test("IDs survive symbol changes, missing symbols and watchlist reordering", () => {
