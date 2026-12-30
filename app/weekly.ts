@@ -113,6 +113,7 @@ export function amount(value: number | null) {
 }
 
 export function compare(current: Snapshot, previous?: Snapshot) {
+  const listOnly = [...current.entries, ...(previous?.entries ?? [])].every(entry => entry.close === null);
   const remaining = new Set(previous?.entries);
   let changed = 0;
   let added = 0;
@@ -127,7 +128,8 @@ export function compare(current: Snapshot, previous?: Snapshot) {
     else if (!before) {
       added++;
       change = "新增";
-    } else if (prior === null || entry.close === null) change = "缺记录";
+    } else if (listOnly) change = "留存";
+    else if (prior === null || entry.close === null) change = "缺记录";
     else {
       const difference = entry.close - prior;
       if (difference !== 0) changed++;
@@ -136,5 +138,6 @@ export function compare(current: Snapshot, previous?: Snapshot) {
     return { entry, prior, latest: entry.close, change };
   });
   for (const entry of remaining) rows.push({ entry, prior: entry.close, latest: null, change: "移出" });
-  return { rows, added, removed: remaining.size, changed };
+  const retained = (previous?.entries.length ?? 0) - remaining.size;
+  return { rows, added, removed: remaining.size, retained, changed, listOnly };
 }
